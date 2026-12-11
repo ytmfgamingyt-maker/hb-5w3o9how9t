@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Bhavika ❤️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #fdf6f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+    }
+
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas.dragging {
+      cursor: grabbing;
+    }
+
+    /* Stage 1 Hint */
+    #hint {
+      position: fixed;
+      bottom: 7vh;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: #9e4756;
+      font-size: clamp(14px, 2.2vw, 17px);
+      letter-spacing: 0.4px;
+      background: rgba(255, 250, 247, 0.85);
+      border: 1px solid rgba(225, 91, 114, 0.25);
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(180, 70, 90, 0.12);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 10;
+      white-space: normal;
+      max-width: calc(100vw - 32px);
+      line-height: 1.35;
+    }
+
+    #hint.hidden {
+      opacity: 0;
+      transform: translate(-50%, 10px);
+    }
+
+    /* Stage 2 Cinema Letterbox Bars */
+    .letterbox {
+      position: fixed;
+      left: 0;
+      width: 100%;
+      height: 15vh;
+      background: #121010;
+      z-index: 20;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .letterbox.top {
+      top: 0;
+      transform: translateY(-102%);
+    }
+
+    .letterbox.bottom {
+      bottom: 0;
+      transform: translateY(102%);
+    }
+
+    body.stage-cinema .letterbox.top,
+    body.stage-cinema .letterbox.bottom {
+      transform: translateY(0);
+    }
+
+    /* Stage 2 Center Reveal */
+    #cinema-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+    }
+
+    body.stage-cinema #cinema-overlay {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #cinema-overlay .tag {
+      font-size: clamp(12px, 1.8vw, 15px);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #ffd6de;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    #cinema-overlay h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 6vw, 66px);
+      font-weight: 700;
+      color: #fff6f8;
+      text-shadow: 0 6px 28px rgba(130, 12, 38, 0.55);
+      line-height: 1.15;
+    }
+
+    #cinema-overlay .sub {
+      margin-top: 14px;
+      font-size: clamp(15px, 2.3vw, 20px);
+      color: #ffe3e8;
+      max-width: 540px;
+      line-height: 1.5;
+    }
+
+    /* Stage 3 Final Wish (Bottom-Left on Desktop, Bottom-Center on Mobile) */
+    #wish-card {
+      position: fixed;
+      left: clamp(20px, 5vw, 64px);
+      bottom: clamp(22px, 6vh, 56px);
+      max-width: min(460px, 88vw);
+      background: rgba(255, 251, 248, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(226, 95, 118, 0.25);
+      border-radius: 22px;
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: 0 16px 40px rgba(168, 62, 82, 0.14);
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+      transition: opacity 0.95s ease 0.35s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+      z-index: 25;
+    }
+
+    body.stage-tree #wish-card {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    #wish-card .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #d64560;
+      margin-bottom: 6px;
+    }
+
+    #wish-card h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 3.6vw, 34px);
+      color: #4a1924;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    #wish-card p {
+      font-size: clamp(14px, 1.9vw, 16px);
+      line-height: 1.65;
+      color: #5e2c36;
+      margin-bottom: 10px;
+    }
+
+    #wish-card p:last-child {
+      margin-bottom: 0;
+      font-weight: 600;
+      color: #b8324c;
+    }
+
+    @media (max-width: 768px) {
+      #wish-card {
+        left: 50%;
+        transform: translate(-50%, 24px);
+        width: 90vw;
+        bottom: 18px;
+        padding: 16px 18px;
+      }
+      body.stage-tree #wish-card {
+        transform: translate(-50%, 0);
+      }
+    }
+
+    /* Replay Button */
+    #replay-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      background: rgba(255, 250, 247, 0.9);
+      color: #a82e46;
+      border: 1px solid rgba(214, 69, 96, 0.3);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(150, 50, 70, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    body.stage-tree #replay-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #replay-btn:hover {
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    #replay-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div id="hint">Bow ko kisi bhi direction mein kheench kar dil par nishana lagao 🏹❤️</div>
+
+  <div class="letterbox top"></div>
+  <div class="letterbox bottom"></div>
+
+  <div id="cinema-overlay">
+    <div class="tag">A Special Day</div>
+    <h1>Happy Birthday, Bhavika ✨</h1>
+    <div class="sub">Aaj ka din sirf tumhare naam...</div>
+  </div>
+
+  <div id="wish-card">
+    <div class="eyebrow">For Bhavika ❤️</div>
+    <h2>Happy Birthday, Bhavika!</h2>
+    <p>
+      Dekho aaj tumhara special day hai, to bas yahi dua hai ki tum hamesha aise hi hasti-muskurati raho aur jo bhi sapne dekhe hain wo sab poore hon.
+    </p>
+    <p>
+      Apni life mein hamesha khush raho, aage badhti raho aur kabhi bhi kisi cheez ki tension mat lena. Once again, a very Happy Birthday! ✨🎂
+    </p>
+  </div>
+
+  <button id="replay-btn" type="button">↻ Replay</button>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const hintEl = document.getElementById("hint");
+      const replayBtn = document.getElementById("replay-btn");
+
+      let W = 0;
+      let H = 0;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Stages: "bow" -> "cinema" -> "tree"
+      let stage = "bow";
+      let stageTime = 0;
+      let lastTime = performance.now();
+
+      // Pre-rendered Heart Sprite Cache for 60/120fps zero-lag rendering
+      const heartSprites = new Map();
+      const PALETTE = [
+        "#ff4d6d",
+        "#ff758f",
+        "#e63956",
+        "#ff8fa3",
+        "#d92648",
+        "#ffb3c1",
+        "#f25c78"
+      ];
+
+      function drawHeartPath(c, size) {
+        const s = size / 32;
+        c.beginPath();
+        c.moveTo(0, 10 * s);
+        c.bezierCurveTo(0, -4 * s, -18 * s, -4 * s, -18 * s, 9 * s);
+        c.bezierCurveTo(-18 * s, 19 * s, 0, 27 * s, 0, 32 * s);
+        c.bezierCurveTo(0, 27 * s, 18 * s, 19 * s, 18 * s, 9 * s);
+        c.bezierCurveTo(18 * s, -4 * s, 0, -4 * s, 0, 10 * s);
+        c.closePath();
+      }
+
+      function getHeartSprite(color, size = 36, glossy = false) {
+        const key = `${color}_${size}_${glossy ? 1 : 0}`;
+        if (heartSprites.has(key)) return heartSprites.get(key);
+
+        const pad = 12;
+        const dim = size * 2 + pad * 2;
+        const off = document.createElement("canvas");
+        off.width = dim;
+        off.height = dim;
+        const octx = off.getContext("2d");
+        octx.translate(dim / 2, dim / 2 - size * 0.45);
+
+        if (glossy) {
+          const grad = octx.createRadialGradient(-size * 0.25, size * 0.15, size * 0.05, 0, size * 0.4, size * 1.1);
+          grad.addColorStop(0, "#ff9eb0");
+          grad.addColorStop(0.35, color);
+          grad.addColorStop(1, "#9e1932");
+          octx.fillStyle = grad;
+          octx.shadowColor = "rgba(214, 40, 72, 0.35)";
+          octx.shadowBlur = 10;
+          octx.shadowOffsetY = 4;
+        } else {
+          octx.fillStyle = color;
+        }
+
+        drawHeartPath(octx, size);
+        octx.fill();
+
+        if (glossy) {
+          octx.shadowColor = "transparent";
+          octx.fillStyle = "rgba(255, 255, 255, 0.42)";
+          octx.beginPath();
+          octx.ellipse(-size * 0.24, size * 0.22, size * 0.14, size * 0.08, -0.5, 0, Math.PI * 2);
+          octx.fill();
+        }
+
+        heartSprites.set(key, off);
+        return off;
+      }
+
+      // Warm up sprite cache
+      PALETTE.forEach(c => {
+        getHeartSprite(c, 22, false);
+        getHeartSprite(c, 30, false);
+      });
+      getHeartSprite("#e63956", 58, true);
+
+      // Entities
+      const bow = {
+        x: 0,
+        y: 0,
+        angle: 0,
+        pullDist: 0,
+        maxPull: 135,
+        isDragging: false
+      };
+
+      const targetHeart = {
+        x: 0,
+        y: 0,
+        baseY: 0,
+        radius: 44,
+        pulse: 0,
+        hit: false,
+        hitAnim: 0
+      };
+
+      const arrow = {
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        inFlight: false,
+        reloadTimer: 0
+      };
+
+      const GRAVITY = 520;
+      let particles = [];
+      let bgHearts = [];
+      let treeBranches = [];
+      let treeLeaves = [];
+      let fallingPetals = [];
+      let treeGrowProgress = 0;
+
+      function initBgHearts() {
+        bgHearts = [];
+        const count = Math.min(26, Math.floor((W * H) / 38000));
+        for (let i = 0; i < count; i++) {
+          bgHearts.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 14 + Math.random() * 14,
+            speedY: 14 + Math.random() * 22,
+            swayAmp: 15 + Math.random() * 25,
+            swayFreq: 0.8 + Math.random() * 1.2,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.14 + Math.random() * 0.22,
+            color: PALETTE[i % PALETTE.length]
+          });
+        }
+      }
+
+      function layoutPositions() {
+        const isMobile = W < 768;
+        if (isMobile) {
+          bow.x = W * 0.5;
+          bow.y = H * 0.76;
+          targetHeart.x = W * 0.5;
+          targetHeart.baseY = H * 0.24;
+          targetHeart.radius = 40;
+          bow.maxPull = Math.min(120, W * 0.32);
+        } else {
+          bow.x = W * 0.22;
+          bow.y = H * 0.56;
+          targetHeart.x = W * 0.76;
+          targetHeart.baseY = H * 0.44;
+          targetHeart.radius = 48;
+          bow.maxPull = 145;
+        }
+
+        if (!bow.isDragging && !arrow.inFlight) {
+          bow.angle = Math.atan2(targetHeart.baseY - bow.y, targetHeart.x - bow.x);
+          arrow.x = bow.x;
+          arrow.y = bow.y;
+          arrow.angle = bow.angle;
+        }
+      }
+
+      function buildTree() {
+        treeBranches = [];
+        treeLeaves = [];
+        fallingPetals = [];
+
+        const isMobile = W < 768;
+        const baseX = isMobile ? W * 0.5 : W * 0.72;
+        const baseY = isMobile ? H * 0.62 : H * 0.90;
+        const maxTreeHeight = isMobile ? H * 0.48 : H * 0.76;
+        const trunkLen = maxTreeHeight * 0.30;
+
+        // Deterministic recursive branch generator so tree fits 100% inside viewport
+        function growBranch(x, y, angle, len, width, depth, maxDepth) {
+          const endX = x + Math.cos(angle) * len;
+          const endY = y + Math.sin(angle) * len;
+
+          treeBranches.push({
+            x1: x,
+            y1: y,
+            x2: endX,
+            y2: endY,
+            width,
+            depth,
+            maxDepth
+          });
+
+          if (depth >= 2) {
+            const leafCount = depth === maxDepth ? 7 : 3;
+            for (let i = 0; i < leafCount; i++) {
+              const spread = (depth === maxDepth ? 34 : 20) * (maxTreeHeight / 520);
+              const lx = endX + (Math.random() - 0.5) * spread * 2.1;
+              const ly = endY + (Math.random() - 0.5) * spread * 1.7;
+              treeLeaves.push({
+                x: lx,
+                y: ly,
+                size: (16 + Math.random() * 14) * Math.max(0.72, Math.min(1.1, maxTreeHeight / 540)),
+                color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+                delay: 0.25 + (depth / maxDepth) * 0.55 + Math.random() * 0.2,
+                phase: Math.random() * Math.PI * 2,
+                rot: (Math.random() - 0.5) * 0.5
+              });
+            }
+          }
+
+          if (depth < maxDepth) {
+            const nextLen = len * 0.76;
+            const nextWidth = Math.max(2, width * 0.68);
+            growBranch(endX, endY, angle - 0.36 - (depth * 0.02), nextLen, nextWidth, depth + 1, maxDepth);
+            growBranch(endX, endY, angle + 0.36 + (depth * 0.02), nextLen, nextWidth, depth + 1, maxDepth);
+            if (depth <= 2) {
+              growBranch(endX, endY, angle + (depth % 2 === 0 ? 0.06 : -0.06), nextLen * 0.88, nextWidth * 0.85, depth + 1, maxDepth);
+            }
+          }
+        }
+
+        growBranch(baseX, baseY, -Math.PI / 2, trunkLen, isMobile ? 13 : 17, 0, 5);
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        layoutPositions();
+        initBgHearts();
+        if (stage === "tree") {
+          buildTree();
+        }
+      }
+
+      window.addEventListener("resize", resize);
+
+      // Burst particles
+      function spawnHeartBurst(x, y, count = 28) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const spd = 90 + Math.random() * 260;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            size: 16 + Math.random() * 14,
+            alpha: 1,
+            decay: 0.7 + Math.random() * 0.6,
+            rot: (Math.random() - 0.5) * 0.8,
+            color: PALETTE[i % PALETTE.length]
+          });
+        }
+      }
+
+      // Stage transitions
+      function setStage(next) {
+        stage = next;
+        stageTime = 0;
+        document.body.classList.remove("stage-bow", "stage-cinema", "stage-tree");
+        document.body.classList.add(`stage-${next}`);
+
+        if (next === "bow") {
+          hintEl.classList.remove("hidden");
+          targetHeart.hit = false;
+          targetHeart.hitAnim = 0;
+          arrow.inFlight = false;
+          arrow.reloadTimer = 0;
+          bow.pullDist = 0;
+          bow.isDragging = false;
+          layoutPositions();
+        } else if (next === "cinema") {
+          hintEl.classList.add("hidden");
+        } else if (next === "tree") {
+          hintEl.classList.add("hidden");
+          treeGrowProgress = 0;
+          buildTree();
+        }
+      }
+
+      // 360-degree free-aim slingshot input handling
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function onPointerDown(e) {
+        if (stage !== "bow" || arrow.inFlight || targetHeart.hit) return;
+        const pos = getPointerPos(e);
+        bow.isDragging = true;
+        canvas.classList.add("dragging");
+        updateAimFromPointer(pos);
+      }
+
+      function updateAimFromPointer(pos) {
+        // Slingshot vector: pulling from bow center shoots in opposite direction (360 degrees)
+        const dx = bow.x - pos.x;
+        const dy = bow.y - pos.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 6) {
+          bow.angle = Math.atan2(dy, dx);
+          bow.pullDist = Math.min(bow.maxPull, dist);
+        } else {
+          bow.pullDist = 0;
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!bow.isDragging || stage !== "bow") return;
+        const pos = getPointerPos(e);
+        updateAimFromPointer(pos);
+      }
+
+      function onPointerUp() {
+        if (!bow.isDragging || stage !== "bow") return;
+        bow.isDragging = false;
+        canvas.classList.remove("dragging");
+
+        // If user just tapped without pulling, gently aim toward the heart and fire
+        let launchPower = bow.pullDist;
+        if (launchPower < 18) {
+          bow.angle = Math.atan2(targetHeart.y - bow.y, targetHeart.x - bow.x);
+          const distToTarget = Math.hypot(targetHeart.x - bow.x, targetHeart.y - bow.y);
+          launchPower = Math.min(bow.maxPull, Math.max(75, distToTarget * 0.22));
+        }
+
+        const speed = 420 + (launchPower / bow.maxPull) * 760;
+        arrow.x = bow.x + Math.cos(bow.angle) * 24;
+        arrow.y = bow.y + Math.sin(bow.angle) * 24;
+        arrow.vx = Math.cos(bow.angle) * speed;
+        arrow.vy = Math.sin(bow.angle) * speed;
+        arrow.angle = bow.angle;
+        arrow.inFlight = true;
+        bow.pullDist = 0;
+      }
+
+      canvas.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
+
+      replayBtn.addEventListener("click", () => {
+        particles = [];
+        setStage("bow");
+      });
+
+      // Predict parabolic trajectory for live aim preview & lock-on check
+      function computeTrajectory() {
+        const launchPower = Math.max(18, bow.pullDist);
+        const speed = 420 + (launchPower / bow.maxPull) * 760;
+        const vx = Math.cos(bow.angle) * speed;
+        const vy = Math.sin(bow.angle) * speed;
+        const startX = bow.x + Math.cos(bow.angle) * 24;
+        const startY = bow.y + Math.sin(bow.angle) * 24;
+
+        const points = [];
+        let lockedOn = false;
+        const step = 0.032;
+        for (let i = 1; i <= 26; i++) {
+          const t = i * step;
+          const px = startX + vx * t;
+          const py = startY + vy * t + 0.5 * GRAVITY * t * t;
+          points.push({ x: px, y: py });
+
+          if (Math.hypot(px - targetHeart.x, py - targetHeart.y) <= targetHeart.radius * 1.15) {
+            lockedOn = true;
+            break;
+          }
+          if (px < -50 || px > W + 50 || py > H + 50) break;
+        }
+        return { points, lockedOn };
+      }
+
+      // Drawing helpers
+      function drawBackground(dt, now) {
+        if (stage === "cinema") {
+          const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
+          grad.addColorStop(0, "#9e1c37");
+          grad.addColorStop(0.55, "#6b1024");
+          grad.addColorStop(1, "#380712");
+          ctx.fillStyle = grad;
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, "#fdf6f0");
+          grad.addColorStop(1, "#fae3e6");
+          ctx.fillStyle = grad;
+        }
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient floating hearts
+        for (let i = 0; i < bgHearts.length; i++) {
+          const h = bgHearts[i];
+          h.y -= h.speedY * dt;
+          if (h.y < -40) {
+            h.y = H + 40;
+            h.x = Math.random() * W;
+          }
+          const sx = h.x + Math.sin(now * 0.001 * h.swayFreq + h.phase) * h.swayAmp;
+          const sprite = getHeartSprite(h.color, 22, false);
+          ctx.save();
+          ctx.globalAlpha = stage === "cinema" ? h.alpha * 0.7 : h.alpha;
+          ctx.drawImage(sprite, sx - h.size, h.y - h.size, h.size * 2, h.size * 2);
+          ctx.restore();
+        }
+      }
+
+      function drawCupidBow() {
+        const pull = bow.pullDist;
+        const bowRadius = 64;
+        const nockX = -pull * 0.78;
+
+        ctx.save();
+        ctx.translate(bow.x, bow.y);
+        ctx.rotate(bow.angle);
+
+        // Bowstring
+        ctx.strokeStyle = "#9c4a58";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -bowRadius + 4);
+        ctx.lineTo(nockX, 0);
+        ctx.lineTo(0, bowRadius - 4);
+        ctx.stroke();
+
+        // Wooden/Rose-gold curved bow limbs
+        ctx.strokeStyle = "#b83b52";
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -bowRadius);
+        ctx.bezierCurveTo(36, -bowRadius * 0.55, 36, bowRadius * 0.55, 0, bowRadius);
+        ctx.stroke();
+
+        // Inner gold trim
+        ctx.strokeStyle = "#f2b880";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(2, -bowRadius + 6);
+        ctx.bezierCurveTo(31, -bowRadius * 0.5, 31, bowRadius * 0.5, 2, bowRadius - 6);
+        ctx.stroke();
+
+        // Grip handle
+        ctx.fillStyle = "#6e1d2d";
+        ctx.beginPath();
+        ctx.roundRect(21, -12, 8, 24, 4);
+        ctx.fill();
+
+        // Nocked arrow when not in flight
+        if (!arrow.inFlight && !targetHeart.hit) {
+          drawArrowShape(nockX, 0, 74);
+        }
+
+        ctx.restore();
+      }
+
+      function drawArrowShape(x, y, length) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Shaft
+        ctx.strokeStyle = "#7a2435";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(length, 0);
+        ctx.stroke();
+
+        // Fletching feathers
+        ctx.fillStyle = "#ff758f";
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(-8, -7);
+        ctx.lineTo(10, 0);
+        ctx.lineTo(-8, 7);
+        ctx.closePath();
+        ctx.fill();
+
+        // Heart-shaped arrowhead
+        ctx.fillStyle = "#e63956";
+        ctx.beginPath();
+        ctx.moveTo(length + 12, 0);
+        ctx.lineTo(length - 2, -8);
+        ctx.lineTo(length + 2, 0);
+        ctx.lineTo(length - 2, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawTargetHeart(now) {
+        if (targetHeart.hit) return;
+        targetHeart.pulse = Math.sin(now * 0.005) * 0.07;
+        targetHeart.y = targetHeart.baseY + Math.sin(now * 0.0024) * 10;
+
+        const scale = 1 + targetHeart.pulse;
+        const sprite = getHeartSprite("#e63956", 58, true);
+        const drawSize = targetHeart.radius * 2.5 * scale;
+
+        // Soft aura ring
+        ctx.save();
+        ctx.strokeStyle = "rgba(230, 57, 86, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(targetHeart.x, targetHeart.y, targetHeart.radius * (1.28 + targetHeart.pulse * 0.8), 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.drawImage(
+          sprite,
+          targetHeart.x - drawSize / 2,
+          targetHeart.y - drawSize * 0.48,
+          drawSize,
+          drawSize
+        );
+        ctx.restore();
+      }
+
+      function drawAimPreview(now) {
+        if (!bow.isDragging || bow.pullDist < 12) return;
+        const { points, lockedOn } = computeTrajectory();
+
+        ctx.save();
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          const alpha = (1 - i / points.length) * 0.78;
+          ctx.fillStyle = lockedOn
+            ? `rgba(214, 158, 46, ${alpha})`
+            : `rgba(214, 69, 96, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, lockedOn ? 4.2 : 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (lockedOn) {
+          const ringR = targetHeart.radius * (1.35 + Math.sin(now * 0.012) * 0.08);
+          ctx.strokeStyle = "rgba(224, 168, 46, 0.85)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(targetHeart.x, targetHeart.y, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawTreeStage(dt, now) {
+        treeGrowProgress = Math.min(1, treeGrowProgress + dt * 0.72);
+        const ease = 1 - Math.pow(1 - treeGrowProgress, 3);
+
+        // Ground shadow under tree
+        if (treeBranches.length > 0) {
+          const rootX = treeBranches[0].x1;
+          const rootY = treeBranches[0].y1;
+          ctx.save();
+          ctx.fillStyle = "rgba(150, 60, 78, 0.12)";
+          ctx.beginPath();
+          ctx.ellipse(rootX, rootY + 4, 75 * ease, 14 * ease, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw trunk & branches
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let i = 0; i < treeBranches.length; i++) {
+          const b = treeBranches[i];
+          const branchStart = (b.depth / (b.maxDepth + 1)) * 0.55;
+          const localP = Math.max(0, Math.min(1, (ease - branchStart) / 0.35));
+          if (localP <= 0) continue;
+
+          const curX = b.x1 + (b.x2 - b.x1) * localP;
+          const curY = b.y1 + (b.y2 - b.y1) * localP;
+
+          ctx.strokeStyle = b.depth <= 1 ? "#6b3842" : "#854854";
+          ctx.lineWidth = b.width * (0.4 + 0.6 * localP);
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.lineTo(curX, curY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Draw blooming heart canopy
+        for (let i = 0; i < treeLeaves.length; i++) {
+          const leaf = treeLeaves[i];
+          const p = Math.max(0, Math.min(1, (treeGrowProgress - leaf.delay) / 0.32));
+          if (p <= 0) continue;
+
+          const pop = p < 0.7 ? (p / 0.7) * 1.12 : 1.12 - ((p - 0.7) / 0.3) * 0.12;
+          const swayX = Math.sin(now * 0.0018 + leaf.phase) * 3.2;
+          const swayY = Math.cos(now * 0.0014 + leaf.phase) * 2.0;
+          const sz = leaf.size * pop;
+
+          const sprite = getHeartSprite(leaf.color, 30, false);
+          ctx.save();
+          ctx.translate(leaf.x + swayX, leaf.y + swayY);
+          ctx.rotate(leaf.rot + Math.sin(now * 0.0015 + leaf.phase) * 0.08);
+          ctx.drawImage(sprite, -sz, -sz, sz * 2, sz * 2);
+          ctx.restore();
+        }
+
+        // Gentle falling petals once canopy blooms
+        if (treeGrowProgress > 0.75 && fallingPetals.length < 18 && Math.random() < dt * 4) {
+          const src = treeLeaves[Math.floor(Math.random() * treeLeaves.length)];
+          if (src) {
+            fallingPetals.push({
+              x: src.x,
+              y: src.y,
+              vx: -18 - Math.random() * 28,
+              vy: 28 + Math.random() * 34,
+              size: 11 + Math.random() * 7,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.9,
+              color: src.color
+            });
+          }
+        }
+
+        for (let i = fallingPetals.length - 1; i >= 0; i--) {
+          const fp = fallingPetals[i];
+          fp.x += (fp.vx + Math.sin(now * 0.002 + fp.phase) * 18) * dt;
+          fp.y += fp.vy * dt;
+          fp.alpha -= dt * 0.16;
+
+          if (fp.alpha <= 0 || fp.y > H + 20) {
+            fallingPetals.splice(i, 1);
+            continue;
+          }
+
+          const sprite = getHeartSprite(fp.color, 22, false);
+          ctx.save();
+          ctx.globalAlpha = fp.alpha;
+          ctx.translate(fp.x, fp.y);
+          ctx.rotate(Math.sin(now * 0.003 + fp.phase) * 0.6);
+          ctx.drawImage(sprite, -fp.size, -fp.size, fp.size * 2, fp.size * 2);
+          ctx.restore();
+        }
+      }
+
+      function updateAndDrawParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 190 * dt;
+          p.alpha -= p.decay * dt;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          const sprite = getHeartSprite(p.color, 22, false);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.drawImage(sprite, -p.size, -p.size, p.size * 2, p.size * 2);
+          ctx.restore();
+        }
+      }
+
+      // Main 60/120fps Loop
+      function frame(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        stageTime += dt;
+
+        drawBackground(dt, now);
+
+        if (stage === "bow") {
+          drawTargetHeart(now);
+          drawAimPreview(now);
+          drawCupidBow();
+
+          if (arrow.inFlight) {
+            arrow.x += arrow.vx * dt;
+            arrow.y += arrow.vy * dt;
+            arrow.vy += GRAVITY * dt;
+            arrow.angle = Math.atan2(arrow.vy, arrow.vx);
+
+            ctx.save();
+            ctx.translate(arrow.x, arrow.y);
+            ctx.rotate(arrow.angle);
+            drawArrowShape(-42, 0, 74);
+            ctx.restore();
+
+            // Check hit against target heart tip
+            const tipX = arrow.x + Math.cos(arrow.angle) * 32;
+            const tipY = arrow.y + Math.sin(arrow.angle) * 32;
+            if (!targetHeart.hit && Math.hypot(tipX - targetHeart.x, tipY - targetHeart.y) <= targetHeart.radius * 1.12) {
+              targetHeart.hit = true;
+              arrow.inFlight = false;
+              spawnHeartBurst(targetHeart.x, targetHeart.y, 34);
+              setTimeout(() => {
+                if (stage === "bow") setStage("cinema");
+              }, 680);
+            } else if (arrow.x < -80 || arrow.x > W + 80 || arrow.y < -120 || arrow.y > H + 80) {
+              // Missed shot -> smooth auto-reload
+              arrow.inFlight = false;
+              bow.angle = Math.atan2(targetHeart.y - bow.y, targetHeart.x - bow.x);
+            }
+          }
+        } else if (stage === "cinema") {
+          if (stageTime > 3.4) {
+            setStage("tree");
+          }
+        } else if (stage === "tree") {
+          drawTreeStage(dt, now);
+        }
+
+        updateAndDrawParticles(dt);
+        requestAnimationFrame(frame);
+      }
+
+      resize();
+      setStage("bow");
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
